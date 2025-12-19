@@ -18,6 +18,7 @@
 build-*
 ipch/*
 gui/*
+build-win/
 
 Icon?
 .DS_Stor*
