@@ -1,13 +1,28 @@
 #pragma once
 
 #include "IPlug_include_in_plug_hdr.h"
+#include "ISender.h"
+#include "IControls.h"
 
 const int kNumPresets = 1;
 
 enum EParams
 {
-  kGain = 0,
-  kNumParams
+	kGain = 0,
+	kNumParams
+};
+
+enum ECtrlTags
+{
+	kCtrlTagInputMeter = 0,
+	kCtrlTagOutputMeter,
+	kNumCtrlTags
+};
+
+enum EMsgTags
+{
+	kMsgTagConnectionsChanged = 0,
+	kNumMsgTags
 };
 
 using namespace iplug;
@@ -16,9 +31,20 @@ using namespace igraphics;
 class ringduck final : public Plugin
 {
 public:
-  ringduck(const InstanceInfo& info);
+	ringduck(const InstanceInfo& info);
 
-#if IPLUG_DSP // http://bit.ly/2S64BDd
-  void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;
-#endif
+	void OnIdle() override;
+	void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;
+	void OnActivate(bool enable) override;
+	void OnReset() override;
+	void GetBusName(ERoute direction, int busIdx, int nBuses, WDL_String& str) const override;
+
+	bool mInputChansConnected[4] = {};
+	bool mOutputChansConnected[2] = {};
+	bool mSendUpdate = false;
+
+	IPeakAvgSender<4> mInputPeakSender;
+	IPeakAvgSender<2> mOutputPeakSender;
+	IVMeterControl<4>* mInputMeter = nullptr;
+	IVMeterControl<2>* mOutputMeter = nullptr;
 };
